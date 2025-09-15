@@ -57,6 +57,8 @@ public:
 
     float getMinpressure() const { return minpressure; }
     void setMinpressure(float minpressure_) { minpressure = minpressure_; }
+    
+    virtual void displayDetails()=0;
 };
 
 
@@ -79,13 +81,23 @@ public:
         : id(0), ownername(ownername), address(address), ownerpassword(pass), flowon(false), housespressure(nullptr) {}
 
     // Getters and Setters
-    int getId() const { return id; }
-    void setId(int id_) { id = id_; }
+    int getId() const { 
+	return id;
+	}
+	void setId(int id_) {
+	id = id_; 
+	}
 
-    string getOwnername() const { return ownername; }
-    void setOwnername(const string &ownername_) { ownername = ownername_; }
+    string getOwnername() const {
+	return ownername;
+	}
+    void setOwnername(const string &ownername_) { 
+	ownername = ownername_;
+	}
 
-    size_t getOwnerpassword() const { return ownerpassword; }
+    size_t getOwnerpassword() const {
+	return ownerpassword; 
+	}
 
     string getComplain() const { return complain; }
     void setComplain(const string& complain_) { complain = complain_; }
@@ -276,21 +288,21 @@ public:
     string getName() const { return name; }
     size_t getManagerpassword() const { return managerpassword; }
 
-    void displayDetails() {
-        cout << "--- Province Details ---" << endl;
-        cout << "Name: " << name << endl;
-        cout << "Manager Name: " << managername << endl;
-        cout << "Cities connected: ";
+    void displayDetails() override {
+        cout<<"--- Province Details ---"<<endl;
+        cout<<"Name: "<<name<<endl;
+        cout<<"Manager Name: "<<managername<<endl;
+        cout<<"Cities connected: ";
         if (cities.empty()){
-            cout << "None" << endl;
+            cout<<"None"<<endl;
         } else {
             for (const auto& c : cities) {
-                cout << c.getName() << " ";
+                cout<<c.getName()<<" ";
             }
-            cout << endl;
+            cout<<endl;
         }
-        cout << "Water Pressure in Province Mainline: " << getPressureinobj() << " units" << endl;
-        cout << "Flow Status: " << (getFlowOn() ? "ON" : "OFF") << endl;
+        cout<<"Water Pressure in Province Mainline: "<<getPressureinobj()<<" units"<<endl;
+        cout<<"Flow Status: " << (getFlowOn() ? "ON" : "OFF")<<endl;
     }
 };
 
@@ -305,7 +317,7 @@ province* findprovince(const string& str) {
             return p;
         }
     }
-    cout << "Error: Province '" << str << "' not found." << endl;
+    cout<<"Error: Province '"<<str<<"' not found."<<endl;
     return nullptr;
 }
 
@@ -355,7 +367,7 @@ void startFlow(province &pro) {
 
 void emergencystop(province &pro) {
     if (!pro.getFlowOn()) {
-        cout << "Flow is already OFF for province " << pro.getName() << "." << endl;
+        cout<<"Flow is already OFF for province "<<pro.getName()<<"."<<endl;
         return;
     }
     pro.setPressureinobj(0);
@@ -368,7 +380,7 @@ void emergencystop(province &pro) {
             h.setFlowon(false);
         }
     }
-    cout << "Emergency Stop: Water flow stopped for the entire province " << pro.getName() << "." << endl;
+    cout<<"Emergency Stop: Water flow stopped for the entire province "<<pro.getName()<<"."<<endl;
 }
 
 
@@ -389,9 +401,9 @@ public:
 
         string ownername, address, pass;
         
-        cout << "Enter Owner Name: ";
+        cout<<"Enter Owner Name: ";
         getline(cin, ownername);
-        cout << "Enter Address: ";
+        cout<< "Enter Address: ";
         getline(cin, address);
         cout << "Create a password for the user portal: ";
         getline(cin, pass);
@@ -421,11 +433,11 @@ public:
                 if (u.password == encrypted_pass) {
                     return true;
                 }
-                cout << "Password incorrect." << endl;
+                cout<<"Password incorrect."<<endl;
                 return false;
             }
         }
-        cout << "User not found." << endl;
+        cout<<"User not found."<<endl;
         return false;
     }
 };
@@ -465,7 +477,7 @@ int main() {
         cout << "Select your authority: ";
 
         int loginChoice;
-        cin >> loginChoice;
+        cin>>loginChoice;
         cin.ignore(numeric_limits<streamsize>::max(), '\n'); // Important to clear buffer after cin
 
         if (loginChoice == 5) {
@@ -475,17 +487,17 @@ int main() {
         if (cin.fail() || loginChoice < 1 || loginChoice > 5) {
             cin.clear();
             cin.ignore(numeric_limits<streamsize>::max(), '\n');
-            cout << "Invalid input. Please try again." << endl;
+            cout<<"Invalid input. Please try again." << endl;
             pressAnyKey();
             continue;
         }
 
         clearScreen();
-        cout << "--- Login Page ---" << endl;
+        cout<<"--- Login Page ---" << endl;
         string name, password;
-        cout << "Enter your name: ";
+        cout<<"Enter your name: ";
         getline(cin, name);
-        cout << "Enter your password: ";
+        cout<<"Enter your password: ";
         getline(cin, password);
 
         // --- User Type Specific Logic ---
@@ -493,7 +505,7 @@ int main() {
             // CASE 1: USER
             case 1: {
                 if (!regis.validateUser(name, password)) {
-                    cout << "Login failed." << endl;
+                    cout<<"Login failed."<<endl;
                     pressAnyKey();
                     continue; // Go back to main menu
                 }
@@ -501,7 +513,7 @@ int main() {
                 cout << "\nLogin Successful! Welcome " << name << "!" << endl;
                 
                 // Get user's location
-                cout << "Enter your province: ";
+                cout<<"Enter your province: ";
                 string pro_name;
                 getline(cin, pro_name);
                 province* userprovince = findprovince(pro_name);
@@ -515,11 +527,11 @@ int main() {
 
                 cout << "Enter your House ID: ";
                 int house_id;
-                cin >> house_id;
+                cin>>house_id;
                 cin.ignore();
                 house* userhouse = findHouse(*usercity, house_id);
                 if(!userhouse || userhouse->getOwnername() != name){
-                     cout << "Authentication failed: House ID does not match user." << endl;
+                     cout<<"Authentication failed: House ID does not match user."<<endl;
                      pressAnyKey();
                      continue;
                 }
@@ -528,16 +540,16 @@ int main() {
                 bool userMenuActive = true;
                 while (userMenuActive) {
                     clearScreen();
-                    cout << "--- User Dashboard ---" << endl;
-                    cout << "Welcome, " << name << " (House ID: " << userhouse->getId() << ")" << endl;
-                    cout << "Water flow is currently: " << (userhouse->getFlowon() ? "ON" : "OFF") << endl;
-                    cout << "----------------------" << endl;
-                    cout << "1) Register a complaint" << endl;
-                    cout << "2) Return to main menu" << endl;
-                    cout << "----------------------" << endl;
-                    cout << "Choice: ";
+                    cout<<"--- User Dashboard ---"<<endl;
+                    cout<<"Welcome, " << name << " (House ID: "<<userhouse->getId()<<")"<<endl;
+                    cout<<"Water flow is currently: "<<(userhouse->getFlowon() ? "ON" : "OFF")<<endl;
+                    cout<<"----------------------"<<endl;
+                    cout<<"1) Register a complaint"<<endl;
+                    cout<<"2) Return to main menu"<<endl;
+                    cout<<"----------------------"<<endl;
+                    cout<<"Choice: ";
                     int userchoice;
-                    cin >> userchoice;
+                    cin>>userchoice;
                     cin.ignore();
 
                     switch (userchoice) {
@@ -548,7 +560,7 @@ int main() {
                             userMenuActive = false;
                             break;
                         default:
-                            cout << "Invalid choice. Please try again." << endl;
+                            cout<<"Invalid choice. Please try again."<<endl;
                     }
                     if (userMenuActive) pressAnyKey();
                 }
@@ -562,7 +574,7 @@ int main() {
                  province* managed_province = findprovince(pro_name);
                  if (!managed_province) { pressAnyKey(); continue; }
 
-                 cout << "Enter city you manage: ";
+                 cout<<"Enter city you manage: ";
                  string city_name;
                  getline(cin, city_name);
                  city* managed_city = findCity(*managed_province, city_name);
@@ -576,14 +588,14 @@ int main() {
                  bool cityMenuActive = true;
                  while(cityMenuActive) {
                     clearScreen();
-                    cout << "--- City Manager Dashboard (" << managed_city->getName() << ") ---" << endl;
-                    cout << "1) Register a new house" << endl;
-                    cout << "2) View all houses" << endl;
-                    cout << "3) Return to main menu" << endl;
-                    cout << "-----------------------------------" << endl;
-                    cout << "Choice: ";
+                    cout<<"--- City Manager Dashboard ("<<managed_city->getName()<<") ---"<<endl;
+                    cout<<"1) Register a new house"<< endl;
+                    cout<<"2) View all houses"<<endl;
+                    cout<<"3) Return to main menu"<<endl;
+                    cout<<"-----------------------------------"<<endl;
+                    cout<<"Choice: ";
                     int citychoice;
-                    cin >> citychoice;
+                    cin>>citychoice;
                     cin.ignore();
 
                     switch(citychoice) {
@@ -604,7 +616,7 @@ int main() {
                             cityMenuActive = false;
                             break;
                         default:
-                            cout << "Invalid choice." << endl;
+                            cout<<"Invalid choice."<<endl;
                     }
                     if(cityMenuActive) pressAnyKey();
                  }
@@ -612,7 +624,7 @@ int main() {
             }
             // CASE 3: PROVINCE MANAGER
             case 3: {
-                cout << "Enter province you manage: ";
+                cout<<"Enter province you manage: ";
                 string pro_name;
                 getline(cin, pro_name);
                 province* managed_province = findprovince(pro_name);
@@ -626,15 +638,15 @@ int main() {
                 bool provinceMenuActive = true;
                 while(provinceMenuActive){
                     clearScreen();
-                    cout << "--- Province Manager Dashboard (" << managed_province->getName() << ") ---" << endl;
-                    cout << "1) Display Province Details" << endl;
-                    cout << "2) Start Water Flow for Province" << endl;
-                    cout << "3) Emergency Stop for Province" << endl;
-                    cout << "4) Return to main menu" << endl;
-                    cout << "--------------------------------------" << endl;
-                    cout << "Choice: ";
+                    cout<<"--- Province Manager Dashboard ("<<managed_province->getName()<<") ---"<<endl;
+                    cout<<"1) Display Province Details" <<endl;
+                    cout<<"2) Start Water Flow for Province"<<endl;
+                    cout<<"3) Emergency Stop for Province"<<endl;
+                    cout<<"4) Return to main menu" <<endl;
+                    cout<<"--------------------------------------"<<endl;
+                    cout<<"Choice: ";
                     int prochoice;
-                    cin >> prochoice;
+                    cin >>prochoice;
                     cin.ignore();
 
                     switch(prochoice){
